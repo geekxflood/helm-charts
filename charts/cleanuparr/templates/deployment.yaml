@@ -1,3 +1,8 @@
+{{- /*
+Mount the config PVC automatically when persistence is enabled, unless the
+user already defines a volume named "config" (pre-0.3.0 manual setup).
+*/ -}}
+{{- $mountConfig := and .Values.persistence.enabled (not (include "cleanuparr.hasUserConfigVolume" .)) }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -32,6 +37,10 @@ spec:
       serviceAccountName: {{ include "cleanuparr.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with .Values.initContainers }}
+      initContainers:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
@@ -55,13 +64,29 @@ spec:
             {{- toYaml .Values.readinessProbe | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- with .Values.volumeMounts }}
+          {{- if or $mountConfig .Values.volumeMounts }}
           volumeMounts:
+            {{- if $mountConfig }}
+            - name: config
+              mountPath: /config
+            {{- end }}
+            {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
-      {{- with .Values.volumes }}
-      volumes:
+        {{- with .Values.sidecars }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- if or $mountConfig .Values.volumes }}
+      volumes:
+        {{- if $mountConfig }}
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ include "cleanuparr.configClaimName" . }}
+        {{- end }}
+        {{- with .Values.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

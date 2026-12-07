@@ -58,3 +58,23 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Name of the PVC backing /config: an existing claim, or the chart-managed one
+*/}}
+{{- define "cleanuparr.configClaimName" -}}
+{{- if .Values.persistence.existingClaim }}
+{{- .Values.persistence.existingClaim }}
+{{- else }}
+{{- .Values.persistence.name | default (printf "%s-config-pvc" (include "cleanuparr.fullname" .)) }}
+{{- end }}
+{{- end }}
+
+{{/*
+Returns "true" when .Values.volumes already contains a volume named "config"
+*/}}
+{{- define "cleanuparr.hasUserConfigVolume" -}}
+{{- range .Values.volumes }}
+{{- if eq .name "config" }}true{{- end }}
+{{- end }}
+{{- end }}

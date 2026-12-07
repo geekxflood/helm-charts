@@ -1,6 +1,6 @@
 # Cleanuparr Helm Chart
 
-![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square)
+![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square)
 ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 ![AppVersion: 1.0.0](https://img.shields.io/badge/AppVersion-1.0.0-informational?style=flat-square)
 
@@ -16,7 +16,8 @@ This chart deploys the upstream `ghcr.io/cleanuparr/cleanuparr` image with a con
 
 - Single-replica Deployment with `Recreate` strategy (RWO config volume)
 - HTTP `/` liveness and readiness probes on port `11011`
-- Chart-managed `/config` PVC via `persistence.*`
+- Chart-managed or existing `/config` PVC via `persistence.*`, mounted automatically
+- Sidecar and init containers straight from values (`sidecars`, `initContainers`)
 - Ingress and Gateway API `HTTPRoute` exposure
 - Optional HorizontalPodAutoscaler (off by default — Cleanuparr is single-instance)
 - ServiceAccount with optional automount
@@ -115,18 +116,42 @@ The chart ships with `enabled: false`. Override it in your values file.
 
 ### Persistence
 
-| Parameter                  | Description                                        | Default                |
-| -------------------------- | -------------------------------------------------- | ---------------------- |
-| `persistence.enabled`      | Create a chart-managed PVC for `/config`           | `false`                |
-| `persistence.name`         | Override PVC name (default `<release>-config-pvc`) | `""`                   |
-| `persistence.storageClass` | StorageClass                                       | `""` (cluster default) |
-| `persistence.accessMode`   | PVC access mode                                    | `ReadWriteOnce`        |
-| `persistence.size`         | PVC size                                           | `1Gi`                  |
-| `persistence.volumeName`   | Bind to a specific PV                              | `""`                   |
-| `volumes`                  | Extra pod volumes                                  | `[]`                   |
-| `volumeMounts`             | Extra container mounts                             | `[]`                   |
+| Parameter                   | Description                                                          | Default                |
+| --------------------------- | -------------------------------------------------------------------- | ---------------------- |
+| `persistence.enabled`       | Mount a PVC at `/config`: `existingClaim` if set, else chart-managed | `false`                |
+| `persistence.existingClaim` | Use this existing PVC (no PVC is created)                            | `""`                   |
+| `persistence.name`          | Override PVC name (default `<release>-config-pvc`)                   | `""`                   |
+| `persistence.storageClass`  | StorageClass                                                         | `""` (cluster default) |
+| `persistence.accessMode`    | PVC access mode                                                      | `ReadWriteOnce`        |
+| `persistence.size`          | PVC size                                                             | `1Gi`                  |
+| `persistence.volumeName`    | Bind to a specific PV                                                | `""`                   |
+| `volumes`                   | Extra pod volumes                                                    | `[]`                   |
+| `volumeMounts`              | Extra container mounts                                               | `[]`                   |
 
-The PVC is not auto-mounted; add a matching entry to `volumes`/`volumeMounts`. If Cleanuparr needs visibility into the download directories for orphaned-file cleanup, mount them read-write (or read-only for dry-run).
+With `persistence.enabled`, a volume named `config` is mounted automatically: the chart-managed PVC, or `persistence.existingClaim` if set. If `volumes` already holds a volume named `config` (the manual setup used before 0.3.0), the chart leaves it alone and mounts nothing itself, so older values keep working; drop that entry to switch to the built-in mount. If Cleanuparr needs visibility into the download directories for orphaned-file cleanup, mount them read-write (or read-only for dry-run).
+
+### Sidecars & Init Containers
+
+| Parameter        | Description                                                   | Default |
+| ---------------- | ------------------------------------------------------------- | ------- |
+| `sidecars`       | Extra containers in the pod, rendered verbatim after the main | `[]`    |
+| `initContainers` | Init containers, rendered verbatim                            | `[]`    |
+
+Sidecars can mount anything declared in `volumes`, such as a ConfigMap:
+
+```yaml
+sidecars:
+  - name: exporter
+    image: ghcr.io/example/exporter:1.0.0
+    volumeMounts:
+      - name: exporter-config
+        mountPath: /etc/exporter
+
+volumes:
+  - name: exporter-config
+    configMap:
+      name: exporter-config
+```
 
 ### Probes & Autoscaling
 
@@ -159,18 +184,15 @@ persistence:
   enabled: true
   size: 2Gi
   storageClass: longhorn
+  # or reuse a PVC you already have:
+  # existingClaim: cleanuparr-config
 
 volumes:
-  - name: config
-    persistentVolumeClaim:
-      claimName: cleanuparr-config-pvc
   - name: downloads
     persistentVolumeClaim:
       claimName: downloads-pvc
 
 volumeMounts:
-  - name: config
-    mountPath: /config
   - name: downloads
     mountPath: /downloads
 
@@ -196,14 +218,6 @@ enabled: true
 persistence:
   enabled: true
   size: 1Gi
-
-volumes:
-  - name: config
-    persistentVolumeClaim:
-      claimName: cleanuparr-config-pvc
-volumeMounts:
-  - name: config
-    mountPath: /config
 
 ingress:
   enabled: false
