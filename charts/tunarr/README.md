@@ -273,6 +273,12 @@ Tunarr moved to calendar versions after 1.3.15 (`2026.9.0` and later). The image
 ### 0.6.0 → 0.7.0
 
 - Default strategy is now `Recreate` (was the Kubernetes default, `RollingUpdate`). A surge pod cannot attach a ReadWriteOnce PVC that the old pod holds, so rollouts on block storage hung.
+- Existing release synced with server-side apply (Argo CD `ServerSideApply=true`): the sync fails with `spec.strategy.rollingUpdate: Forbidden: may not be specified when strategy type is 'Recreate'`. No field manager owns the defaulted `rollingUpdate` block, so the apply keeps it, and an explicit `rollingUpdate: null` does not remove it. Replace the block once, which does not restart the pod:
+
+  ```bash
+  kubectl -n <ns> patch deploy tunarr --type=json \
+    -p='[{"op":"replace","path":"/spec/strategy","value":{"type":"Recreate"}}]'
+  ```
 - appVersion `1.3.13` → `2026.12.1`. From `2026.12.0` the image starts as root, `chown`s `${TUNARR_DATABASE_PATH:-/config/tunarr}` to uid/gid 1000 and drops to that user. Set `PUID=0` and `PGID=0` in `env` to keep running as root as before (no `chown`). Either way, the media mounts must be readable by the uid Tunarr ends up running as.
 - `2026.10.4` rejects `movie` slots in time and random slot schedules (migrated to custom-show slots). `2026.11.2` pages `GET /api/media-libraries/:libraryId/programs`. Check any external client of the Tunarr API.
 
