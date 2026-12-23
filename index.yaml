@@ -4207,6 +4207,32 @@ entries:
   tunarr:
   - apiVersion: v2
     appVersion: 2026.12.1
+    created: "2026-12-23T08:07:12.988405301Z"
+    description: A Helm chart for Tunarr - Create live TV channels from media on your
+      Plex/Jellyfin/Emby servers with built-in HDHomeRun emulation
+    digest: 77f0f4fd34de9751f57a9dcb81d9664656d240a93c8df2a0cf6f9380f6d8c23e
+    home: https://tunarr.com
+    keywords:
+    - tunarr
+    - iptv
+    - hdhomerun
+    - plex
+    - jellyfin
+    - emby
+    - live-tv
+    - dvr
+    maintainers:
+    - name: chrisbenincasa
+      url: https://github.com/chrisbenincasa
+    name: tunarr
+    sources:
+    - https://github.com/chrisbenincasa/tunarr
+    type: application
+    urls:
+    - https://github.com/geekxflood/helm-charts/releases/download/tunarr-0.7.1/tunarr-0.7.1.tgz
+    version: 0.7.1
+  - apiVersion: v2
+    appVersion: 2026.12.1
     created: "2026-12-23T07:49:31.746226629Z"
     description: A Helm chart for Tunarr - Create live TV channels from media on your
       Plex/Jellyfin/Emby servers with built-in HDHomeRun emulation
@@ -4574,4 +4600,4 @@ entries:
     urls:
     - https://github.com/geekxflood/helm-charts/releases/download/wizarr-0.1.0/wizarr-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-23T07:49:31.746591888Z"
+generated: "2026-12-23T08:07:12.988760403Z"
