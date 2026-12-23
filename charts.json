@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T08:07:52.001964+00:00",
+  "generated": "2026-12-23T12:44:50.724958+00:00",
   "count": 51,
   "charts": [
     {
@@ -738,8 +738,8 @@
     },
     {
       "name": "suwayomi",
-      "version": "0.1.0",
-      "appVersion": "v2.4.2366",
+      "version": "0.1.1",
+      "appVersion": "v2.4.2373",
       "description": "Suwayomi-Server - Self-hosted manga, manhwa and webtoon reader and downloader (Tachiyomi extension compatible)",
       "keywords": [
         "suwayomi",
