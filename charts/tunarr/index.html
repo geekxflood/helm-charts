@@ -596,9 +596,13 @@ helm<span class="w"> </span>repo<span class="w"> </span>update
 <h3 id="060-070">0.6.0 → 0.7.0</h3>
 <ul>
 <li>Default strategy is now <code>Recreate</code> (was the Kubernetes default, <code>RollingUpdate</code>). A surge pod cannot attach a ReadWriteOnce PVC that the old pod holds, so rollouts on block storage hung.</li>
-<li>appVersion <code>1.3.13</code> → <code>2026.12.1</code>. From <code>2026.12.0</code> the image starts as root, <code>chown</code>s <code>${TUNARR_DATABASE_PATH:-/config/tunarr}</code> to uid/gid 1000 and drops to that user. Set <code>PUID=0</code> and <code>PGID=0</code> in <code>env</code> to keep running as root as before (no <code>chown</code>). Either way, the media mounts must be readable by the uid Tunarr ends up running as.</li>
-<li><code>2026.10.4</code> rejects <code>movie</code> slots in time and random slot schedules (migrated to custom-show slots). <code>2026.11.2</code> pages <code>GET /api/media-libraries/:libraryId/programs</code>. Check any external client of the Tunarr API.</li>
+<li>Existing release synced with server-side apply (Argo CD <code>ServerSideApply=true</code>): the sync fails with <code>spec.strategy.rollingUpdate: Forbidden: may not be specified when strategy type is 'Recreate'</code>. No field manager owns the defaulted <code>rollingUpdate</code> block, so the apply keeps it, and an explicit <code>rollingUpdate: null</code> does not remove it. Replace the block once, which does not restart the pod:</li>
 </ul>
+<p><code>bash
+  kubectl -n &lt;ns&gt; patch deploy tunarr --type=json \
+    -p='[{"op":"replace","path":"/spec/strategy","value":{"type":"Recreate"}}]'</code>
+- appVersion <code>1.3.13</code> → <code>2026.12.1</code>. From <code>2026.12.0</code> the image starts as root, <code>chown</code>s <code>${TUNARR_DATABASE_PATH:-/config/tunarr}</code> to uid/gid 1000 and drops to that user. Set <code>PUID=0</code> and <code>PGID=0</code> in <code>env</code> to keep running as root as before (no <code>chown</code>). Either way, the media mounts must be readable by the uid Tunarr ends up running as.
+- <code>2026.10.4</code> rejects <code>movie</code> slots in time and random slot schedules (migrated to custom-show slots). <code>2026.11.2</code> pages <code>GET /api/media-libraries/:libraryId/programs</code>. Check any external client of the Tunarr API.</p>
 <p>Migrating from dizqueTV? Tunarr ships an importer in the UI — see <a href="https://tunarr.com/docs">https://tunarr.com/docs</a>.</p>
 <h2 id="support">Support</h2>
 <ul>
@@ -976,7 +980,7 @@ so without the env var the data dir silently falls back to
 <li>tunarr</li><li>iptv</li><li>hdhomerun</li><li>plex</li><li>jellyfin</li><li>emby</li><li>live-tv</li><li>dvr</li>                </ul>
               </dd>
             <dt>Built</dt>
-            <dd>2026-12-23 07:48 UTC</dd>
+            <dd>2026-12-23 07:58 UTC</dd>
           </dl>
         </section>
       </div>
@@ -993,7 +997,7 @@ so without the env var the data dir silently falls back to
         &middot; Apache 2.0 license
       </div>
       <div class="footer-tag">
-        Built with vanilla HTML &amp; CSS &mdash; no JS framework. Last build 2026-12-23 07:48 UTC.
+        Built with vanilla HTML &amp; CSS &mdash; no JS framework. Last build 2026-12-23 07:58 UTC.
       </div>
     </div>
   </footer>
