@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T07:58:27.075230+00:00",
+  "generated": "2026-12-23T08:07:52.001964+00:00",
   "count": 51,
   "charts": [
     {
@@ -840,7 +840,7 @@
     },
     {
       "name": "tunarr",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "appVersion": "2026.12.1",
       "description": "A Helm chart for Tunarr - Create live TV channels from media on your Plex/Jellyfin/Emby servers with built-in HDHomeRun emulation",
       "keywords": [
