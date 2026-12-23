@@ -1,8 +1,8 @@
 # Suwayomi-Server Helm Chart
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square)
 ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
-![AppVersion: v2.4.2366](https://img.shields.io/badge/AppVersion-v2.4.2366-informational?style=flat-square)
+![AppVersion: v2.4.2373](https://img.shields.io/badge/AppVersion-v2.4.2373-informational?style=flat-square)
 
 [Suwayomi-Server](https://github.com/Suwayomi/Suwayomi-Server) is a self-hosted reader and downloader for manga, manhwa and webtoons. It uses Tachiyomi / Mihon extension sources and serves a web UI and a GraphQL API. Deploy this chart when you want chapters downloaded on a schedule into a volume that a comic-capable media server (Jellyfin, Komga, Kavita) indexes.
 
