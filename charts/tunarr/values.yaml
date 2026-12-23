@@ -7,6 +7,13 @@ enabled: false
 
 replicaCount: 1
 
+# Deployment strategy. Recreate by default: Tunarr is a single writer on a
+# ReadWriteOnce config PVC, so a RollingUpdate surge pod cannot mount the
+# volume while the old pod holds it (Multi-Attach on block storage) and the
+# rollout hangs. It would also need a second GPU slot during the overlap.
+strategy:
+  type: Recreate
+
 image:
   # registry: Optional container registry (e.g., ghcr.io, docker.io)
   # If not set, defaults to Docker Hub

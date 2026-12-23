@@ -1,8 +1,8 @@
 # Tunarr Helm Chart
 
-![Version: 0.6.0](https://img.shields.io/badge/Version-0.6.0-informational?style=flat-square)
+![Version: 0.7.0](https://img.shields.io/badge/Version-0.7.0-informational?style=flat-square)
 ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
-![AppVersion: 1.3.13](https://img.shields.io/badge/AppVersion-1.3.13-informational?style=flat-square)
+![AppVersion: 2026.12.1](https://img.shields.io/badge/AppVersion-2026.12.1-informational?style=flat-square)
 
 [Tunarr](https://tunarr.com/) is the maintained successor to dizqueTV. It composes live TV channels — with EPG and built-in HDHomeRun emulation — out of media that lives on a Plex, Jellyfin, or Emby server. Plex DVR can tune Tunarr like a real tuner and record from it. Deploy this chart when you want a "what's on tonight" experience over a media library you already have, without buying an antenna.
 
@@ -60,6 +60,7 @@ helm install tunarr geekxflood/tunarr -f values.yaml
 | `image.tag`        | Image tag (defaults to `appVersion`) | `""`                    |
 | `image.pullPolicy` | Image pull policy                    | `IfNotPresent`          |
 | `replicaCount`     | Replica count                        | `1`                     |
+| `strategy`         | Deployment strategy                  | `{type: Recreate}`      |
 
 ### Service
 
@@ -150,7 +151,7 @@ Tunarr keeps its channel state on disk. Multiple replicas pointing at the same P
 enabled: true
 
 image:
-  tag: "1.3.13"
+  tag: "2026.12.1"
 
 env:
   - name: TZ
@@ -265,7 +266,15 @@ kubectl exec deploy/tunarr -- tar czf - /config/tunarr > tunarr-backup-$(date +%
 
 ## Upgrading
 
-Tunarr is still 1.x and schema-migrates forward on startup. Downgrades aren't supported. Bumping the chart minor version generally does not change PVC layout; bumping the app `image.tag` may. Always back up the config PVC first.
+Tunarr schema-migrates forward on startup. Downgrades aren't supported: since 2026.9 it snapshots the database before migrating and refuses to start on a schema newer than itself. Bumping the chart minor version generally does not change PVC layout; bumping the app `image.tag` may. Always back up the config PVC first, and check it has free space for the snapshot (about the size of `db.db`).
+
+Tunarr moved to calendar versions after 1.3.15 (`2026.9.0` and later). The image tags carry no `v` prefix.
+
+### 0.6.0 → 0.7.0
+
+- Default strategy is now `Recreate` (was the Kubernetes default, `RollingUpdate`). A surge pod cannot attach a ReadWriteOnce PVC that the old pod holds, so rollouts on block storage hung.
+- appVersion `1.3.13` → `2026.12.1`. From `2026.12.0` the image starts as root, `chown`s `${TUNARR_DATABASE_PATH:-/config/tunarr}` to uid/gid 1000 and drops to that user. Set `PUID=0` and `PGID=0` in `env` to keep running as root as before (no `chown`). Either way, the media mounts must be readable by the uid Tunarr ends up running as.
+- `2026.10.4` rejects `movie` slots in time and random slot schedules (migrated to custom-show slots). `2026.11.2` pages `GET /api/media-libraries/:libraryId/programs`. Check any external client of the Tunarr API.
 
 Migrating from dizqueTV? Tunarr ships an importer in the UI — see <https://tunarr.com/docs>.
 
