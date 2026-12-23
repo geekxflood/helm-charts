@@ -14,6 +14,22 @@ replicaCount: 1
 strategy:
   type: Recreate
 
+# Startup probe. The liveness and readiness probes only start once it
+# passes. Tunarr opens its HTTP port only after its startup tasks and the
+# embedded Meilisearch are ready: after an upgrade that bumps Meilisearch,
+# the index is upgraded and re-indexed with new settings first, which can
+# take several minutes on a large library. Without this budget the
+# liveness probe (about 2 minutes) kills the container mid-upgrade and the
+# work restarts every time. Default: up to 15 minutes. Set to null to
+# disable.
+startupProbe:
+  httpGet:
+    path: /api/version
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 90
+
 image:
   # registry: Optional container registry (e.g., ghcr.io, docker.io)
   # If not set, defaults to Docker Hub

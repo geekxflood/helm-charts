@@ -1,6 +1,6 @@
 # Tunarr Helm Chart
 
-![Version: 0.7.0](https://img.shields.io/badge/Version-0.7.0-informational?style=flat-square)
+![Version: 0.7.1](https://img.shields.io/badge/Version-0.7.1-informational?style=flat-square)
 ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 ![AppVersion: 2026.12.1](https://img.shields.io/badge/AppVersion-2026.12.1-informational?style=flat-square)
 
@@ -61,6 +61,7 @@ helm install tunarr geekxflood/tunarr -f values.yaml
 | `image.pullPolicy` | Image pull policy                    | `IfNotPresent`          |
 | `replicaCount`     | Replica count                        | `1`                     |
 | `strategy`         | Deployment strategy                  | `{type: Recreate}`      |
+| `startupProbe`     | Startup probe (`null` disables)      | `GET /api/version`, 10 s × 90 |
 
 ### Service
 
@@ -270,7 +271,9 @@ Tunarr schema-migrates forward on startup. Downgrades aren't supported: since 20
 
 Tunarr moved to calendar versions after 1.3.15 (`2026.9.0` and later). The image tags carry no `v` prefix.
 
-### 0.6.0 → 0.7.0
+### 0.6.0 → 0.7.x
+
+- 0.7.1 adds a `startupProbe` (up to 15 min). The first start after an upgrade that bumps the embedded Meilisearch re-indexes the library before Tunarr opens its port, and the liveness probe alone killed it after about 2 minutes, in a loop.
 
 - Default strategy is now `Recreate` (was the Kubernetes default, `RollingUpdate`). A surge pod cannot attach a ReadWriteOnce PVC that the old pod holds, so rollouts on block storage hung.
 - Existing release synced with server-side apply (Argo CD `ServerSideApply=true`): the sync fails with `spec.strategy.rollingUpdate: Forbidden: may not be specified when strategy type is 'Recreate'`. No field manager owns the defaulted `rollingUpdate` block, so the apply keeps it, and an explicit `rollingUpdate: null` does not remove it. Replace the block once, which does not restart the pod:
