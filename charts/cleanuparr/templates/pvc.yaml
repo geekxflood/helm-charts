@@ -1,9 +1,9 @@
-{{- if .Values.persistence.enabled }}
+{{- if and .Values.persistence.enabled (not .Values.persistence.existingClaim) }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ .Values.persistence.name | default (printf "%s-config-pvc" (include "cleanuparr.fullname" .)) }}
+  name: {{ include "cleanuparr.configClaimName" . }}
   labels:
     {{- include "cleanuparr.labels" . | nindent 4 }}
 spec:
